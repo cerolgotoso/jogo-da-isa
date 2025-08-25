@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Como Treinar Seu Dragão - Jogo</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-image:url(6536786-fundo-do-ceu-azul-vetor.jpg);
+    font-family: Arial, sans-serif;
+    touch-action: none;
+  }
+
+  #game {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #dragao {
+    position: absolute;
+    bottom: 50%;
+    left: 50px;
+    width: 100px;
+    height: 80px;
+    background: url("images-removebg-preview.png") no-repeat center/cover;
+  }
+
+  /* Obstáculo 1 */
+  .obstaculo {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    bottom: 0;
+    background: url("png-clipart-how-to-train-your-dragon-toothless-dreamworks-dragon-toys-dragon-fictional-character-removebg-preview.png") center/cover;
+  }
+
+  /* Obstáculo 2 - Bola de fogo */
+  .fogo {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: url("png-transparent-hiccup-horrendous-haddock-iii-snotlout-astrid-how-to-train-your-dragon-train-your-dragoon-dragon-fictional-character-claw-thumbnail-removebg-preview.png") no-repeat center/cover;
+  }
+
+  #score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 2px 2px 4px black;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="dragao"></div>
+  <div id="score">Pontuação: 0</div>
+</div>
+
+<script>
+  const game = document.getElementById("game");
+  const dragao = document.getElementById("dragao");
+  const scoreText = document.getElementById("score");
+  let score = 0;
+  let dragaoY = window.innerHeight / 2;
+  let speed = 5;
+  let gameOver = false;
+
+  // Movimento do dragão (toque ou teclado)
+  function moveDragao(y) {
+    dragaoY += y;
+    if (dragaoY < 0) dragaoY = 0;
+    if (dragaoY > window.innerHeight - 100) dragaoY = window.innerHeight - 100;
+    dragao.style.top = dragaoY + "px";
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowUp") moveDragao(-40);
+    if (e.code === "ArrowDown") moveDragao(40);
+  });
+
+  document.addEventListener("touchstart", e => {
+    let touchY = e.touches[0].clientY;
+    if (touchY < window.innerHeight / 2) moveDragao(-50);
+    else moveDragao(50);
+  });
+
+  // Função genérica para criar obstáculos
+  function createObstacle() {
+    if (gameOver) return;
+
+    // Escolhe aleatoriamente entre obstáculo normal ou fogo
+    let obst;
+    if (Math.random() < 0.5) {
+      obst = document.createElement("div");
+      obst.classList.add("obstaculo");
+      obst.style.bottom = Math.random() * (window.innerHeight - 100) + "px";
+    } else {
+      obst = document.createElement("div");
+      obst.classList.add("fogo");
+      obst.style.top = Math.random() * (window.innerHeight - 100) + "px";
+    }
+
+    obst.style.left = window.innerWidth + "px";
+    game.appendChild(obst);
+
+    let move = setInterval(() => {
+      if (gameOver) {
+        clearInterval(move);
+        if (obst.parentElement) obst.remove();
+        return;
+      }
+      let obstX = parseInt(obst.style.left);
+      if (obstX < -100) {
+        clearInterval(move);
+        if (obst.parentElement) obst.remove();
+        score++;
+        scoreText.textContent = "Pontuação: " + score;
+      } else {
+        obstX -= speed;
+        obst.style.left = obstX + "px";
+      }
+
+      // Colisão
+      let dragRect = dragao.getBoundingClientRect();
+      let obstRect = obst.getBoundingClientRect();
+      if (
+        dragRect.left < obstRect.right &&
+        dragRect.right > obstRect.left &&
+        dragRect.top < obstRect.bottom &&
+        dragRect.bottom > obstRect.top
+      ) {
+        endGame();
+      }
+    }, 20);
+
+    // Gera novo obstáculo em intervalos aleatórios
+    setTimeout(createObstacle, Math.random() * 3000 + 1500);
+  }
+
+  createObstacle();
+
+  // Fim de jogo
+  function endGame() {
+    gameOver = true;
+    alert("💀 Game Over! Pontuação final: " + score);
+    location.reload();
+  }
+</script>
+</body>
+</html>
